@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CBT SMPN XY MTR - Secured</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    html, body { background-color: #f8fafc; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: contain; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .header-blue { background-color: #1e3a8a; }
+    .question-nav { cursor: pointer; border: 2px solid #e2e8f0; min-width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 800; transition: 0.3s; background: white; }
+    .question-nav.active { background-color: #1e3a8a; color: white; border-color: #1e3a8a; transform: scale(1.1); }
+    .question-nav.done { background-color: #10b981; color: white; border-color: #10b981; }
+    .hidden { display: none; }
+    .fade-in { animation: fadeIn 0.5s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .mjx-container { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+    #securityOverlay { display: none; position: fixed; inset: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.98); z-index: 9999; color: white; text-align: center; padding: 15% 20px 0 20px; backdrop-filter: blur(18px); }
+    #watermarkOverlay { pointer-events: none; position: fixed; inset: 0; z-index: 40; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: space-around; align-content: space-around; opacity: 0.08; }
+    .watermark-item { transform: rotate(-25deg); font-size: 1.1rem; font-weight: 900; color: #1e3a8a; padding: 2rem; white-space: nowrap; }
+    @media print {
+      body:not(.printing-teacher-preview) { display: none !important; }
+      body.printing-teacher-preview > *:not(#app) { display: none !important; }
+      body.printing-teacher-preview #app > *:not(#teacherDashboard) { display: none !important; }
+      body.printing-teacher-preview #teacherDashboard > div > *:not(#teacherPreviewSection) { display: none !important; }
+      body.printing-teacher-preview .no-print { display: none !important; }
+      body.printing-teacher-preview #teacherPreviewContainer { max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+  <div id="watermarkOverlay" class="hidden"></div>
+
+  <div id="securityOverlay">
+    <i class="fas fa-shield-alt text-6xl text-red-500 mb-4 animate-bounce"></i>
+    <h1 class="text-3xl md:text-4xl font-black mb-4 text-red-500">AKSES DIBLOKIR</h1>
+    <p id="securityReason" class="text-lg md:text-xl px-4 max-w-xl mx-auto leading-relaxed">
+      Terdeteksi aktivitas mencurigakan (Notifikasi / Balas Pesan / Screenshot / Keluar Layar).
+    </p>
+    <button onclick="dismissSecurityOverlay()" class="mt-8 bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-black shadow-lg active:scale-95 transition">
+      KEMBALI KE UJIAN
+    </button>
+  </div>
+
+  <div class="header-blue p-4 text-white flex items-center shadow-xl sticky top-0 z-50 no-print">
+    <img src="https://i.ibb.co.com/fdP5XxYL/images-5.jpg" class="h-6 mr-2 bg-white p-1 rounded shadow-sm">
+    <div>
+      <h1 class="text-xl font-black uppercase leading-none">CBT SMPN XY MTR</h1>
+      <p class="text-[9px] tracking-[0.1em] opacity-80 uppercase font-bold">Integritas dan Kejujuran</p>
+    </div>
+  </div>
+
+  <div id="app" class="container mx-auto p-4 max-w-6xl relative z-10">
+    <div id="loginPage" class="max-w-md mx-auto bg-white p-10 rounded-3xl shadow-2xl mt-10 border border-gray-100 fade-in">
+      <div class="text-center mb-8">
+        <div class="flex justify-center mb-6">
+          <img src="https://i.ibb.co.com/fdP5XxYL/images-5.jpg" class="h-24 w-24 object-contain">
+        </div>
+        <h2 class="text-3xl font-black text-gray-800">Login Sistem</h2>
+        <p class="text-gray-400 font-medium">Gunakan akun yang telah terdaftar</p>
+      </div>
+      <div class="space-y-5">
+        <select id="kelas" class="w-full border-2 p-4 rounded-2xl bg-gray-50 focus:ring-4 focus:ring-blue-100 outline-none transition"><option value="">-- Pilih Kelas --</option><option>7A</option><option>7B</option><option>8A</option><option>8B</option><option>9A</option><option>9B</option></select>
+        <div class="relative">
+          <i class="fas fa-user absolute left-4 top-4 text-gray-400"></i>
+          <input type="text" id="username" placeholder="Username" class="w-full border-2 p-4 pl-12 rounded-2xl bg-gray-50 outline-none focus:ring-4 focus:ring-blue-100">
+        </div>
+        <div class="relative">
+          <i class="fas fa-lock absolute left-4 top-4 text-gray-400"></i>
+          <input type="password" id="password" placeholder="Password" class="w-full border-2 p-4 pl-12 rounded-2xl bg-gray-50 outline-none focus:ring-4 focus:ring-blue-100">
+        </div>
+        <div class="flex gap-4 pt-4">
+          <button onclick="handleLogin('siswa')" class="w-1/2 bg-blue-700 hover:bg-blue-800 text-white p-5 rounded-2xl font-black transition-all shadow-lg active:scale-95 uppercase">SISWA</button>
+          <button onclick="handleLogin('guru')" class="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white p-5 rounded-2xl font-black transition-all shadow-lg active:scale-95 uppercase">GURU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="subjectPage" class="hidden text-center mt-10 fade-in">
+      <div class="bg-white p-12 rounded-3xl shadow-2xl max-w-lg mx-auto border border-gray-50">
+        <h2 id="welcomeUser" class="text-2xl font-black mb-2 text-gray-800"></h2>
+        <p class="text-gray-500 mb-6">Siap memulai ujian hari ini?</p>
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs text-left p-4 rounded-2xl mb-6 space-y-1">
+          <p class="font-black uppercase"><i class="fas fa-exclamation-triangle mr-1"></i> Perhatian Sebelum Mulai:</p>
+          <p>• Aktifkan mode <b>Jangan Ganggu (Do Not Disturb)</b> di HP Anda.</p>
+          <p>• Dilarang berpindah layar/aplikasi, membuka AI, atau menyalin soal (Maksimal 3x pelanggaran).</p>
+          <p>• Jika keluar sistem lalu login ulang pada <b>mapel yang sama</b>, akses diblokir kecuali sudah direset guru.</p>
+        </div>
+        <select id="mapel" class="w-full border-2 p-4 rounded-2xl mt-2 text-lg font-bold text-gray-700 bg-gray-50"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Sasak</option><option>IPA</option><option>IPS</option></select>
+        <button id="btnMulai" onclick="startExamSequence()" class="mt-8 bg-blue-700 text-white w-full py-5 rounded-2xl font-black text-xl shadow-xl hover:bg-blue-800 transition">MULAI SEKARANG</button>
+      </div>
+    </div>
+
+    <div id="examPage" class="hidden grid grid-cols-12 gap-6 mt-4 fade-in">
+      <div class="col-span-12 lg:col-span-9 bg-white p-8 rounded-3xl shadow-2xl border border-gray-100">
+        <div class="flex justify-between border-b pb-5 mb-8 items-center">
+          <div>
+            <span id="labelMode" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold mr-2">PILIHAN GANDA</span>
+            <span class="font-black text-gray-700 text-lg" id="infoNomor"></span>
+          </div>
+          <div class="bg-red-50 text-red-600 px-6 py-2 rounded-2xl border-2 border-red-100 shadow-sm font-black text-xl" id="timer">00:00</div>
+        </div>
+        <div id="soalContainer"></div>
+        <div class="flex justify-between mt-12 pt-8 border-t-2 border-gray-50">
+          <button id="prevBtn" onclick="changeSoal(-1)" class="bg-gray-100 text-gray-600 px-6 md:px-10 py-4 rounded-2xl font-black hover:bg-gray-200">SEBELUMNYA</button>
+          <button id="nextBtn" onclick="changeSoal(1)" class="bg-blue-700 text-white px-6 md:px-10 py-4 rounded-2xl font-black hover:bg-blue-800">BERIKUTNYA</button>
+          <button id="finishBtn" onclick="handleStepTransition()" class="hidden bg-emerald-600 text-white px-6 md:px-10 py-4 rounded-2xl font-black hover:bg-emerald-700">KUMPULKAN JAWABAN</button>
+        </div>
+      </div>
+      <div class="col-span-12 lg:col-span-3 bg-white p-6 rounded-3xl shadow-2xl border border-gray-100 h-fit sticky top-24">
+        <h3 class="font-black mb-4 text-center text-gray-400 uppercase tracking-widest text-xs">Navigasi Soal</h3>
+        <div class="flex gap-2 mb-6">
+          <button id="btnTabPG" onclick="switchMode('PG')" class="flex-1 py-2 rounded-xl font-bold text-xs transition-all border-2 border-blue-700 bg-blue-700 text-white">PG</button>
+          <button id="btnTabESAI" onclick="switchMode('ESAI')" class="flex-1 py-2 rounded-xl font-bold text-xs transition-all border-2 border-gray-200 text-gray-400">ESAI</button>
+        </div>
+        <div id="navGrid" class="flex flex-wrap gap-3 justify-center"></div>
+      </div>
+    </div>
+
+    <div id="teacherDashboard" class="hidden mt-6 fade-in">
+      <div class="bg-white p-8 rounded-3xl shadow-2xl border-t-[12px] border-emerald-600">
+        <h2 class="text-3xl font-black text-gray-800 mb-6 no-print">Review Hasil Ujian</h2>
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl mb-8 flex flex-wrap gap-3 items-center justify-between no-print">
+          <div class="flex items-center gap-2 text-blue-900 text-sm font-bold">
+            <i class="fas fa-sync-alt text-blue-700"></i>
+            <span>Revisi Soal / Kunci di Google Docs?</span>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="refreshTingkat" class="border border-blue-200 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700">
+              <option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option>
+            </select>
+            <select id="refreshMapel" class="border border-blue-200 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Sasak</option><option>IPA</option><option>IPS</option></select>
+            <button id="btnRefreshCache" onclick="resetCacheSoal()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-xl text-sm font-black transition shadow">PERBARUI SOAL DARI DOCS</button>
+          </div>
+        </div>
+        <div id="teacherPreviewSection" class="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl mb-8">
+          <div class="flex flex-wrap gap-3 items-center justify-between mb-4 no-print">
+            <div>
+              <h3 class="text-lg font-black text-emerald-950 flex items-center gap-2"><i class="fas fa-eye text-emerald-700"></i> Pratinjau Soal Ujian (Mode Guru)</h3>
+              <p id="teacherAccessInfo" class="text-xs text-emerald-800 mt-0.5">Periksa tampilan soal, gambar, opsi, dan kunci jawaban langsung di dashboard guru tanpa login akun siswa.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="previewTingkat" class="border border-emerald-300 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700">
+                <option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option>
+              </select>
+              <select id="previewMapel" class="border border-emerald-300 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Sasak</option><option>IPA</option><option>IPS</option></select>
+              <button id="btnLoadPreview" onclick="loadTeacherPreview(false)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2.5 rounded-xl text-sm font-black transition shadow">TAMPILKAN SOAL</button>
+              <button id="btnShufflePreview" onclick="loadTeacherPreview(true)" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fas fa-random mr-1"></i> SIMULASI ACAK</button>
+              <button id="btnPrintPreview" onclick="printTeacherPreview()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition"><i class="fas fa-print mr-1"></i> CETAK</button>
+            </div>
+          </div>
+          <div id="teacherPreviewMeta" class="hidden text-xs font-bold text-emerald-900 mb-3 flex flex-wrap gap-3"></div>
+          <div id="teacherPreviewContainer" class="space-y-4 max-h-[650px] overflow-y-auto pr-1">
+            <p class="text-sm text-emerald-800/70 font-medium text-center py-6 bg-white/70 rounded-xl border border-dashed border-emerald-300">Pilih tingkat dan mata pelajaran, lalu klik <b>TAMPILKAN SOAL</b> untuk mengecek naskah soal dan kunci jawaban.</p>
+          </div>
+        </div>
+        <select id="selKls" onchange="loadRekap(this.value)" class="border-2 p-3 rounded-xl w-64 bg-white font-bold mb-6 no-print"><option value="">-- Pilih Kelas --</option><option>7A</option><option>7B</option><option>8A</option><option>8B</option><option>9A</option><option>9B</option></select>
+        <div class="grid grid-cols-12 gap-8 no-print">
+          <div id="absensiDiv" class="col-span-12 md:col-span-4 space-y-3 max-h-[600px] overflow-y-auto pr-2"></div>
+          <div id="detailDiv" class="col-span-12 md:col-span-8 bg-gray-50 rounded-3xl p-8 md:p-10 border border-gray-200">
+            <p class="text-gray-400 font-bold text-center py-10">Pilih nama siswa di sebelah kiri untuk melihat detail hasil ujian.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALLOWED_GRADES = ["7","8","9"];
+    const STORAGE_PREFIX = "CBT_XYMTR";
+    const SCHOOL_SHORT = "CBT SMPN XY MTR";
+    const SCHOOL_NAME = "SMPN XY MTR";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbx55jRXvTEz5WwX3cKpz_6UpQbLEUDhSNQaFrEr0SqC9NMH9ulGxNatu1_LBXcdu3Ko/exec";
+
+    function isStrictGoogleChrome() {
+      const ua = navigator.userAgent || "";
+      const vendor = navigator.vendor || "";
+      const hasChromeToken = /Chrome\//.test(ua) || /CriOS\//.test(ua);
+      const isGoogleVendor = /Google Inc/.test(vendor) || /CriOS\//.test(ua);
+      const isOtherBrowser = /Edg\/|Edge\/|OPR\/|Opera|UCBrowser|UCWEB|SamsungBrowser|Firefox|FxiOS|Brave|YaBrowser|Vivaldi|DuckDuckGo|MiuiBrowser|VivoBrowser|OppoBrowser|HeyTapBrowser|QQBrowser|Baidu|Maxthon|Sogou|360SE|360EE|Puffin/i.test(ua);
+      const isIOSChrome = /CriOS\//.test(ua);
+      const hasWindowChrome = isIOSChrome || (typeof window.chrome !== "undefined");
+      return hasChromeToken && isGoogleVendor && !isOtherBrowser && hasWindowChrome;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!isStrictGoogleChrome()) {
+        document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#fff;padding:24px;text-align:center;">
+          <div style="max-width:480px;background:#1e293b;padding:40px 30px;border-radius:24px;border:2px solid #ef4444;">
+            <h1 style="font-size:26px;font-weight:900;color:#f87171;margin-bottom:12px;">BROWSER TIDAK DIDUKUNG</h1>
+            <p>Sistem <strong>${SCHOOL_SHORT}</strong> hanya dapat diakses melalui <strong>Google Chrome</strong> resmi.</p>
+          </div></div>`;
+      }
+    });
+
+    let userData = {}, questions = [], questionsPG = [], questionsESAI = [];
+    let currentIdx = 0, answers = {}, timeLeft = 0, timerInterval;
+    let currentMode = 'PG', examConfig = {}, localRekap = [], selectedMapel = "";
+    let cheatCount = 0, cheatLog = [], isWarningActive = false, focusGuardInterval = null, isSubmitting = false, hasExitedSent = false;
+
+    async function callGAS(action, data = {}) {
+      try {
+        const authToken = userData && userData.token ? userData.token : ""; const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action, token: authToken, ...data }) });
+        return await res.json();
+      } catch (e) { console.error("GAS Error:", e); }
+    }
+
+    function getSessionStorageKey(mapelName = "") {
+      const kls = (userData.kelas || "").trim().toUpperCase();
+      const uname = (userData.username || userData.nama || "").trim().toLowerCase();
+      const mp = (mapelName || selectedMapel || document.getElementById('mapel')?.value || "").trim().toLowerCase();
+      return `${STORAGE_PREFIX}_${kls}_${uname}_${mp}`;
+    }
+
+    function setExamFinishedLock(statusText, mapelName = "") {
+      const key = `${getSessionStorageKey(mapelName)}_DONE`;
+      const data = { locked: true, status: statusText, at: new Date().toISOString() };
+      try { localStorage.setItem(key, JSON.stringify(data)); sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function getExamFinishedLock(mapelName = "") {
+      const key = `${getSessionStorageKey(mapelName)}_DONE`;
+      try { const raw = localStorage.getItem(key) || sessionStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+
+    function saveExamDraft() {
+      if (!selectedMapel || isSubmitting) return;
+      const key = `${getSessionStorageKey(selectedMapel)}_DRAFT`;
+      try { localStorage.setItem(key, JSON.stringify({ answers, timeLeft, cheatCount, cheatLog })); } catch (e) {}
+    }
+
+    function loadExamDraft(mapelName = "") {
+      const key = `${getSessionStorageKey(mapelName)}_DRAFT`;
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+
+    function clearExamDraft(mapelName = "") {
+      const key = `${getSessionStorageKey(mapelName)}_DRAFT`;
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function reportExitWhenLeavingPage(reasonText) {
+      if (timeLeft <= 0 || isSubmitting || hasExitedSent || !userData.kelas || !userData.row || !selectedMapel) return;
+      hasExitedSent = true; saveExamDraft();
+      const statusLabel = "Keluar Sistem (Terkunci)";
+      const updatedLog = [...cheatLog, `[${new Date().toLocaleTimeString()}] ${reasonText}`];
+      setExamFinishedLock(statusLabel, selectedMapel);
+      try {
+        fetch(GAS_URL, { method: "POST", keepalive: true, body: JSON.stringify({ action: "markExamExited", kelas: userData.kelas, row: userData.row, status: statusLabel, pelanggaran: cheatCount + 1, catatan: updatedLog.join("\n"), mapel: selectedMapel }) }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function shuffleArray(arr) {
+      if (!arr) return [];
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr;
+    }
+
+    function prepareShuffledPG(pgArray) {
+      const shuffledQuestions = shuffleArray([...(pgArray || [])]);
+      const positionalRegex = /(semua\s*(jawaban\s*)?(benar|salah)|a\s*(dan|&|,)\s*b|b\s*(dan|&|,)\s*c|c\s*(dan|&|,)\s*d|d\s*(dan|&|,)\s*e|tidak\s*ada\s*(jawaban\s*)?yang\s*benar)/i;
+      return shuffledQuestions.map(q => {
+        let opts = Array.isArray(q.options) && q.options.length > 0 ? q.options.map(item => ({ ...item })) : [];
+        if (!opts.some(o => positionalRegex.test(String(o.text || ""))) && opts.length > 2) opts = shuffleArray(opts);
+        return { ...q, shuffledOpts: opts };
+      });
+    }
+
+    function kioskMode() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+
+    function generateWatermark(nama, kelas) {
+      const container = document.getElementById('watermarkOverlay');
+      container.innerHTML = '';
+      const text = `${nama} - ${kelas} • ${SCHOOL_SHORT}`;
+      for (let i = 0; i < 24; i++) { const div = document.createElement('div'); div.className = 'watermark-item'; div.innerText = text; container.appendChild(div); }
+      container.classList.remove('hidden');
+    }
+
+    function triggerViolation(reason, blockMessage) {
+      if (timeLeft <= 0 || isWarningActive || isSubmitting) return;
+      isWarningActive = true; cheatCount++;
+      cheatLog.push(`[${new Date().toLocaleTimeString()}] ${reason}`); saveExamDraft();
+      document.getElementById('securityReason').innerHTML = `${blockMessage}<br><span class="text-yellow-400 font-black mt-3 block text-2xl">Pelanggaran ke-${cheatCount} dari 3</span>`;
+      document.getElementById('securityOverlay').style.display = 'block';
+      if (cheatCount >= 3) setTimeout(() => { alert("Pelanggaran mencapai batas. Jawaban dikirim otomatis."); finalSubmit("Diskualifikasi (" + reason + ")"); }, 300);
+    }
+
+    function dismissSecurityOverlay() {
+      if (!document.hasFocus()) return alert("Tutup notifikasi / aplikasi lain terlebih dahulu!");
+      document.getElementById('securityOverlay').style.display = 'none'; isWarningActive = false; kioskMode();
+    }
+
+    function startFocusGuard() {
+      if (focusGuardInterval) clearInterval(focusGuardInterval);
+      focusGuardInterval = setInterval(() => {
+        if (timeLeft > 0 && !isSubmitting && !isWarningActive && (!document.hasFocus() || document.hidden)) {
+          triggerViolation("Kehilangan Fokus Layar", "Terdeteksi keluar dari fokus layar ujian!");
+        }
+      }, 600);
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden && timeLeft > 0 && !isSubmitting) triggerViolation("Pindah Tab / Minimize", "Dilarang berpindah tab atau menutup layar ujian!"); });
+    window.addEventListener('pagehide', () => { if (timeLeft > 0 && !isSubmitting) reportExitWhenLeavingPage("Keluar Sistem"); });
+
+    async function handleLogin(role) {
+      const kls = document.getElementById('kelas').value, user = document.getElementById('username').value, pass = document.getElementById('password').value;
+      if (!kls || !user || !pass) return alert("Lengkapi data login!");
+      const res = await callGAS('loginUser', { kelas: kls, username: user, password: pass, role, sheetName: "CBT" });
+      if (res && res.success) {
+        userData = { ...res, kelas: kls, username: user }; hasExitedSent = false; isSubmitting = false;
+        document.getElementById('loginPage').classList.add('hidden');
+        if (role === 'siswa') { document.getElementById('subjectPage').classList.remove('hidden'); document.getElementById('welcomeUser').innerText = "Halo, " + res.nama; generateWatermark(res.nama, kls); }
+        else { document.getElementById('teacherDashboard').classList.remove('hidden'); applyTeacherAssignedScope(res); }
+      } else alert(res ? res.msg : "Koneksi Gagal");
+    }
+
+    function applyTeacherAssignedScope(res) {
+      const tingkatSel = document.getElementById('previewTingkat'), mapelSel = document.getElementById('previewMapel');
+      if (!tingkatSel || !mapelSel) return;
+      if (res.assignedTingkat) { const tkClean = String(res.assignedTingkat).replace(/[^0-9]/g, ''); if (ALLOWED_GRADES.includes(tkClean)) { tingkatSel.value = tkClean; tingkatSel.disabled = true; } }
+      if (res.assignedMapel) { const matchOpt = Array.from(mapelSel.options).find(opt => opt.value.toLowerCase() === String(res.assignedMapel).trim().toLowerCase()); if (matchOpt) { mapelSel.value = matchOpt.value; mapelSel.disabled = true; } }
+    }
+
+    async function loadTeacherPreview(simulateShuffle = false) {
+      const tingkat = document.getElementById('previewTingkat').value, mapel = document.getElementById('previewMapel').value;
+      const res = await callGAS('previewQuestionsForTeacher', { mapel, tingkat });
+      if (!res || !res.success) return alert(res ? res.msg : "Gagal memuat pratinjau.");
+      let pgItems = simulateShuffle ? prepareShuffledPG(res.pg || []) : (res.pg || []);
+      let esaiItems = simulateShuffle ? shuffleArray([...(res.esai || [])]) : (res.esai || []);
+      let html = pgItems.map((q, i) => `<div class="bg-white p-4 rounded-xl border"><div class="text-xs font-black text-blue-800">PG #${i+1} • Kunci: ${q.kunci || '-'}</div><div class="font-bold mt-1">${q.soal}</div></div>`).join('');
+      html += esaiItems.map((q, i) => `<div class="bg-white p-4 rounded-xl border mt-2"><div class="text-xs font-black text-emerald-800">ESAI #${i+1}</div><div class="font-bold mt-1">${q.soal}</div></div>`).join('');
+      document.getElementById('teacherPreviewContainer').innerHTML = html || "<p>Kosong</p>";
+      if (window.MathJax) MathJax.typesetPromise([document.getElementById('teacherPreviewContainer')]).catch(() => {});
+    }
+
+    function printTeacherPreview() { document.body.classList.add('printing-teacher-preview'); window.print(); setTimeout(() => document.body.classList.remove('printing-teacher-preview'), 500); }
+    async function resetCacheSoal() { const res = await callGAS('clearCache', { mapel: document.getElementById('refreshMapel').value, tingkat: document.getElementById('refreshTingkat').value }); alert(res ? res.msg : "Gagal"); }
+
+    async function startExamSequence() {
+      const mapel = document.getElementById('mapel').value; selectedMapel = mapel; hasExitedSent = false;
+      const tk = userData.kelas.substring(0, 1);
+      const statusCheck = await callGAS('checkExamStatus', { kelas: userData.kelas, row: userData.row, mapel });
+      if (statusCheck && statusCheck.alreadySubmitted) return alert("Akses ditolak: sudah tercatat pada mapel ini.");
+      const startRes = await callGAS('markExamStarted', { kelas: userData.kelas, row: userData.row, mapel });
+      if (startRes && startRes.alreadyLocked) return alert("Akses ditolak: sesi terkunci.");
+      setExamFinishedLock("Sedang Ujian (Terkunci)", mapel);
+      kioskMode();
+      const config = await callGAS('getExamConfig', { mapel, tingkat: tk });
+      if (!config || !config.soalUrl) return alert("Konfigurasi soal tidak ditemukan.");
+      examConfig = config;
+      const savedDraft = loadExamDraft(mapel);
+      answers = savedDraft?.answers || {}; timeLeft = savedDraft?.timeLeft > 0 ? savedDraft.timeLeft : (config.durasi || 60) * 60;
+      const resQ = await callGAS('fetchQuestions', { url: config.soalUrl });
+      questionsPG = prepareShuffledPG(resQ?.pg || []); questionsESAI = shuffleArray(resQ?.esai || []);
+      if (!timerInterval) startTimer(); startFocusGuard();
+      switchMode(questionsPG.length ? 'PG' : 'ESAI');
+      document.getElementById('subjectPage').classList.add('hidden'); document.getElementById('examPage').classList.remove('hidden');
+    }
+
+    function switchMode(mode) { currentMode = mode; questions = mode === 'PG' ? questionsPG : questionsESAI; currentIdx = 0; renderNav(); showSoal(0); }
+    function showSoal(idx) {
+      currentIdx = idx; const q = questions[idx]; if (!q) return;
+      const qId = q.id ?? idx;
+      document.getElementById('infoNomor').innerText = "Nomor " + (idx + 1);
+      let h = q.img ? `<img src="${q.img}" class="max-h-48 mx-auto mb-6 rounded">`: '';
+      h += `<div class="text-xl font-bold mb-6">${q.soal}</div>`;
+      if (currentMode === 'PG') {
+        const labels = ['A','B','C','D','E'];
+        (q.shuffledOpts || q.options || []).forEach((item, oIdx) => {
+          const ch = answers["PG_" + qId] === item.orig ? 'checked' : '';
+          h += `<label class="block p-4 border rounded-xl mb-3 cursor-pointer"><input type="radio" name="opt" value="${item.orig}" ${ch} onclick="saveAns('${item.orig}')"> ${labels[oIdx]}. ${item.text}</label>`;
+        });
+      } else {
+        h += `<textarea oninput="saveAns(this.value)" class="w-full border-2 p-4 rounded-xl h-48">${answers["ESAI_" + qId] || ""}</textarea>`;
+      }
+      document.getElementById('soalContainer').innerHTML = h;
+      if (window.MathJax) MathJax.typesetPromise([document.getElementById('soalContainer')]).catch(() => {});
+      document.getElementById('prevBtn').classList.toggle('hidden', idx === 0);
+      const isLast = idx === questions.length - 1;
+      document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+      document.getElementById('finishBtn').classList.toggle('hidden', !((currentMode === 'ESAI' && isLast) || (currentMode === 'PG' && isLast && !questionsESAI.length)));
+      updateNavUI();
+    }
+    function saveAns(v) { const q = questions[currentIdx]; answers[currentMode + "_" + (q?.id ?? currentIdx)] = v; updateNavUI(); saveExamDraft(); }
+    function handleStepTransition() { if (confirm("Kumpulkan semua jawaban sekarang?")) finalSubmit("Selesai Normal"); }
+    function renderNav() { document.getElementById('navGrid').innerHTML = questions.map((_, i) => `<div id="nav-${i}" onclick="showSoal(${i})" class="question-nav">${i+1}</div>`).join(''); }
+    function updateNavUI() { document.querySelectorAll('.question-nav').forEach((el, i) => { el.classList.remove('active','done'); if (i===currentIdx) el.classList.add('active'); const q = questions[i]; if (answers[currentMode + "_" + (q?.id ?? i)]) el.classList.add('done'); }); }
+    function changeSoal(s) { showSoal(currentIdx + s); }
+    function startTimer() { timerInterval = setInterval(() => { const m = Math.floor(timeLeft/60), s = timeLeft%60; document.getElementById('timer').innerText = `${m}:${s<10?'0'+s:s}`; if (timeLeft%5===0) saveExamDraft(); if (timeLeft<=0) { clearInterval(timerInterval); finalSubmit("Waktu Habis"); } timeLeft--; }, 1000); }
+
+    async function finalSubmit(statusOverride = "Selesai Normal") {
+      isSubmitting = true; clearInterval(timerInterval); if (focusGuardInterval) clearInterval(focusGuardInterval); timeLeft = 0;
+      const res = await callGAS('processFinalSubmit', { kelas: userData.kelas, row: userData.row, answers, soalUrl: examConfig.soalUrl, status: statusOverride, pelanggaran: cheatCount, catatan: cheatLog.join("\n"), mapel: selectedMapel });
+      if (res?.success || res?.alreadySubmitted) { clearExamDraft(selectedMapel); alert("Selesai!"); location.reload(); }
+    }
+
+    async function loadRekap(kls) {
+      if (!kls) return;
+      localRekap = (await callGAS('getRekapNilai', { kelas: kls })) || [];
+      document.getElementById('absensiDiv').innerHTML = localRekap.map((s, i) => `<div onclick="viewDetail(${i})" class="p-3 bg-white border rounded-xl cursor-pointer font-bold">${s.absen}. ${s.nama}</div>`).join('') || "<p>Kosong</p>";
+    }
+
+    function viewDetail(i) {
+      const s = localRekap[i]; if (!s) return;
+      document.getElementById('detailDiv').innerHTML = `<h4 class="text-2xl font-black mb-2">${s.nama}</h4><p class="mb-4">Mapel: ${s.mapel || '-'} • Status: ${s.status} • Pelanggaran: ${s.pelanggaran}x</p><p>Benar: ${s.benar} | Salah: ${s.salah}</p><pre class="mt-4 bg-white p-4 rounded-xl border">${s.esai || '-'}</pre><button onclick="resetStudentExam(${i})" class="mt-4 bg-amber-600 text-white px-4 py-2 rounded-xl font-bold">RESET STATUS</button>`;
+    }
+
+    async function resetStudentExam(i) {
+      const s = localRekap[i], kls = document.getElementById('selKls')?.value;
+      const res = await callGAS('resetStudentExamStatus', { kelas: kls, row: s.row, mapel: s.mapel || "" });
+      alert(res?.msg || "Selesai"); await loadRekap(kls);
+    }
+  </script>
+</body>
+</html>
