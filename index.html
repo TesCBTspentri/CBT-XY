@@ -103,9 +103,8 @@
           <p>• Jika keluar sistem lalu login ulang pada <b>mapel yang sama</b>, akses diblokir kecuali sudah direset guru.</p>
         </div>
         <select id="mapel" class="w-full border-2 p-4 rounded-2xl mt-2 text-lg font-bold text-gray-700 bg-gray-50">
-          <option>Bahasa Indonesia</option>
-          <option>Bahasa Inggris</option>
           <option>Matematika</option>
+          <option>Bahasa Indonesia</option>
           <option>IPA</option>
           <option>IPS</option>
         </select>
@@ -154,9 +153,8 @@
               <option value="9">Kelas 9</option>
             </select>
             <select id="refreshMapel" class="border border-blue-200 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700">
-          <option>Bahasa Indonesia</option>
-          <option>Bahasa Inggris</option>
           <option>Matematika</option>
+          <option>Bahasa Indonesia</option>
           <option>IPA</option>
           <option>IPS</option>
             </select>
@@ -176,9 +174,8 @@
               <option value="9">Kelas 9</option>
               </select>
               <select id="previewMapel" class="border border-emerald-300 p-2.5 rounded-xl bg-white text-sm font-bold text-gray-700">
-          <option>Bahasa Indonesia</option>
-          <option>Bahasa Inggris</option>
           <option>Matematika</option>
+          <option>Bahasa Indonesia</option>
           <option>IPA</option>
           <option>IPS</option>
               </select>
@@ -212,11 +209,6 @@
   </div>
 
   <script>
-    const ALLOWED_GRADES = ["7","8","9"];
-    const STORAGE_PREFIX = "CBT_SMPNXYMTR";
-    const SCHOOL_SHORT = "CBT SMPN XY MTR";
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbync-rLrov5SRNknyGvB8gZEgSGJxUqZLWwJIojmiIYBmsmQ2H-vlYDt39htfz85Xws/exec";
-
     function isStrictGoogleChrome() {
       const ua = navigator.userAgent || "";
       const vendor = navigator.vendor || "";
@@ -237,6 +229,13 @@
           </div></div>`;
       }
     });
+  </script>
+
+  <script>
+    const ALLOWED_GRADES = ["7","8","9"];
+    const STORAGE_PREFIX = "CBT_SMPNXYMTR";
+    const SCHOOL_SHORT = "CBT SMPN XY MTR";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbync-rLrov5SRNknyGvB8gZEgSGJxUqZLWwJIojmiIYBmsmQ2H-vlYDt39htfz85Xws/exec";
 
     let userData = {}, questions = [], questionsPG = [], questionsESAI = [];
     let currentIdx = 0, answers = {}, timeLeft = 0, timerInterval;
@@ -266,6 +265,11 @@
     function getExamFinishedLock(mapelName = "") {
       const key = `${getSessionStorageKey(mapelName)}_DONE`;
       try { const raw = localStorage.getItem(key) || sessionStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+
+    function clearExamFinishedLock(mapelName = "") {
+      const key = `${getSessionStorageKey(mapelName)}_DONE`;
+      try { localStorage.removeItem(key); sessionStorage.removeItem(key); } catch (e) {}
     }
 
     function saveExamDraft() {
@@ -349,25 +353,6 @@
       }, 600);
     }
 
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'PrintScreen' || e.keyCode === 44) {
-        if (navigator.clipboard) navigator.clipboard.writeText('SCREENSHOT DIBLOKIR').catch(() => {});
-        triggerViolation("Percobaan Screenshot", "Dilarang mengambil tangkapan layar!");
-      }
-    });
-
-    window.addEventListener('keydown', (e) => {
-      const isMacScreenshot = e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key);
-      const isWinSnipping = (e.metaKey || e.key === 'Meta') && e.shiftKey && e.key.toLowerCase() === 's';
-      const isDevTools = (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) || e.key === 'F12';
-      const isPrintOrSaveOrCopyOrPaste = (e.ctrlKey || e.metaKey) && ['p', 's', 'u', 'c', 'x', 'v', 'a'].includes(e.key.toLowerCase());
-      if (e.key === 'PrintScreen' || isMacScreenshot || isWinSnipping || isDevTools || isPrintOrSaveOrCopyOrPaste) {
-        e.preventDefault();
-        triggerViolation("Pintasan Terblokir", "Kombinasi tombol tidak diizinkan selama ujian!");
-      }
-    });
-
-    window.addEventListener('blur', () => { if (timeLeft > 0) triggerViolation("Kehilangan Fokus", "Dilarang membuka notifikasi atau aplikasi lain!"); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && timeLeft > 0 && !isSubmitting) triggerViolation("Pindah Tab / Minimize", "Dilarang berpindah tab atau menutup layar ujian!"); });
     window.addEventListener('pagehide', () => { if (timeLeft > 0 && !isSubmitting) reportExitWhenLeavingPage("Keluar Sistem"); });
     window.addEventListener('beforeunload', () => { if (timeLeft > 0 && !isSubmitting) reportExitWhenLeavingPage("Keluar Sistem / Reload"); });
